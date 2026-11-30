@@ -3,7 +3,6 @@ from app.models.users import User
 from app.schemas.users import UserCreate, UserUpdate
 
 from sqlalchemy.orm import Session
-from sqlalchemy import select,or_
 from app.core.security import hash_password
 
 

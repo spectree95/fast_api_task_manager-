@@ -1,15 +1,11 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import select, func
-from fastapi import HTTPException, Depends
+import time
 
-from app.models.users import User
-from app.models.tasks import Task
-from app.schemas.tasks import TaskCreate, TaskUpdate, TaskFilter, TaskListResponce, TaskResponse
+from app.schemas.tasks import TaskCreate, TaskUpdate, TaskFilter, TaskResponse
 from app.core.exceptions import TaskNotFoundExceptions
 from app.repositories.task import TaskRepository
 from app.core.config import settings
 from app.cache.cache import RedisCacheBackend 
-import json
 
 
 
@@ -22,20 +18,22 @@ class TaskService:
         self.cache_prefix = f"{settings.CACHE_TASKS_KEY}:user:{repository.current_user.id}:"
     
     def create_task(self, task:TaskCreate):
-        
         created = self.task_repository.create(task)
         self.redis.delete_prefix(self.cache_prefix)
         return created
           
 
     def get_tasks(self,task_filter: TaskFilter):
+        start = time.perf_counter()
         cache_key = self.cache_prefix + "list:" + task_filter.model_dump_json()
         cached_tasks = self.redis.get(cache_key)
         if cached_tasks is not None:
+            print(f"vremia {start - time.perf_counter()}")
             return cached_tasks
         
         tasks = self.task_repository.get_tasks(task_filter)
         self.redis.set(cache_key, tasks.model_dump(mode="json"))
+        print(f"vremia { start - time.perf_counter()}")
         
         return tasks
 

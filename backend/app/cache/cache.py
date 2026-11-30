@@ -5,7 +5,7 @@ import json
 class RedisCacheBackend: 
     
     def __init__(self, redis_url: str, cache_ttl_seconds: int | None = None ):
-        self.redis = Redis.from_url(redis_url, socket_connect_timeout=0.3, socket_timeout=0.3) if redis_url else None
+        self.redis = Redis.from_url(redis_url,decode_responses=True , socket_connect_timeout=0.3, socket_timeout=0.3) if redis_url else None
         self.cache_ttl_seconds = cache_ttl_seconds
         
     def set(self, key: str, value):
@@ -14,7 +14,7 @@ class RedisCacheBackend:
         try:
             self.redis.set(name=key, value=json.dumps(value), ex=self.cache_ttl_seconds)
         except RedisError:
-            pass  # Cache availability must not prevent database operations.
+            pass  
         
         
     def get(self, key: str):
